@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <title>Nationals Event Hub</title>
+</head>
+<body>
+  <h1>Nationals Event Hub</h1>
+  <nav>
+    <a href="#" id="ann">Announcements</a> |
+    <a href="#" id="docs">Documents</a> |
+    <a href="#" id="sched">Schedule</a> |
+    <a href="#" id="links">Links</a>
+  </nav>
+  <div id="content"></div>
+  <script>
+    // TODO: replace base with your site
+    const API_BASE = "https://example.com/api/index.php/v1/content/articles";
+    async function fetchArticles(category) {
+      const url = `${API_BASE}?filter[categories]=${encodeURIComponent(category)}&limit=20`;
+      const r = await fetch(url);
+      const j = await r.json();
+      return j.data || [];
+    }
+    async function show(category) {
+      const list = await fetchArticles(category);
+      const html = list.map(a => `<article>
+        <h3>${a.attributes.title}</h3>
+        <div>${a.attributes.introtext || ""}</div>
+      </article>`).join("");
+      document.getElementById("content").innerHTML = html || "<p>No items.</p>";
+    }
+    document.getElementById("ann").onclick = () => show("Announcements");
+    document.getElementById("docs").onclick = () => show("Documents");
+    document.getElementById("sched").onclick = () => show("Schedule");
+    document.getElementById("links").onclick = () => show("Links");
+    // Default view
+    show("Announcements");
+    // Register SW
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./service-worker.js");
+  </script>
+</body>
+</html>
